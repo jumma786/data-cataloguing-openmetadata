@@ -1,0 +1,41 @@
+# =============================================================================
+# OpenMetadata ingestion workflow — catalogs the local SQLite warehouse from
+# ../../saas-subscription-metrics/data/subscription_metrics.db (a real
+# database from an earlier project in this job-search portfolio, chosen so
+# this cataloguing exercise has real tables/columns to describe rather than
+# a synthetic toy schema built just for this project).
+#
+# Run with:  metadata ingest -c sqlite_ingestion.yaml
+# (part of the openmetadata-ingestion Python package — see SIGNUP_CHECKLIST.md)
+#
+# Config shape follows OpenMetadata's documented DatabaseServiceMetadataPipeline
+# format as of the 1.5.x ingestion framework — verify field names against
+# `metadata docker deploy`'s installed version docs if they've since changed.
+# =============================================================================
+source:
+  type: sqlite
+  serviceName: local_saas_metrics_db
+  serviceConnection:
+    config:
+      type: SQLite
+      databaseMode: "C:/Users/jumma/Downloads/saas-subscription-metrics/data/subscription_metrics.db?mode=ro"
+      databaseName: subscription_metrics
+  sourceConfig:
+    config:
+      type: DatabaseMetadata
+      markDeletedTables: true
+      includeTables: true
+      includeViews: true
+      includeTags: true
+
+sink:
+  type: metadata-rest
+  config: {}
+
+workflowConfig:
+  loggerLevel: INFO
+  openMetadataServerConfig:
+    hostPort: "http://localhost:8585/api"
+    authProvider: openmetadata
+    securityConfig:
+      jwtToken: "${OPENMETADATA_JWT_TOKEN}"
